@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Watchlists - CineStore India</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">🎬 CineStore India</div>
+    <nav class="nav-links">
+        <a href="index.html"><button>Home</button></a>
+        <a href="movies.html"><button>Movies</button></a>
+        <a href="watchlists.html"><button class="active">Watchlists</button></a>
+        <a href="favorites.html"><button>Favorites</button></a>
+    </nav>
+
+    <div class="nav-actions">
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">🌙</button>
+        <a href="watchlists.html"><button class="badge-btn active">📺<span id="watchlistCount"></span></button></a>
+        <a href="favorites.html"><button class="badge-btn">❤️<span id="favoritesCount"></span></button></a>
+        <a href="cart.html"><button class="badge-btn">🛒<span id="cartCount"></span></button></a>
+        <button id="loginBtn" class="login-btn" onclick="openLogin()">Login</button>
+        <div id="userInfo" class="user-info">
+            <div id="userAvatar" class="avatar">U</div>
+            <span id="userName"></span>
+            <button class="logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+</header>
+
+<section class="page-section">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>Your Watchlists</h2>
+        <button class="login-btn" onclick="createNew()">+ Create New</button>
+    </div>
+    <div id="watchlistsContent" class="content-grid"></div>
+    
+    <div id="watchlistDetail" style="display:none; margin-top:30px;">
+        <button class="login-btn" onclick="backToList()" style="margin-bottom:15px;">← Back</button>
+        <h2 id="detailTitle"></h2>
+        <div id="detailContent" class="content-list"></div>
+    </div>
+</section>
+
+<div id="loginModal" class="modal"></div>
+
+<footer class="footer">
+    <p>© 2024 CineStore India — Academic Project</p>
+</footer>
+
+<script src="app2.js"></script>
+<script>
+    let currentView = 'list';
+    
+    function displayWatchlists() {
+        const watchlists = JSON.parse(localStorage.getItem("cineWatchlist")) || {};
+        const keys = Object.keys(watchlists);
+        const content = document.getElementById('watchlistsContent');
+        
+        if (keys.length === 0) {
+            content.innerHTML = '<p class="empty">No watchlists created</p>';
+        } else {
+            content.innerHTML = keys.map(name => `
+                <div class="watchlist-card">
+                    <h3>${name}</h3>
+                    <p>${watchlists[name].length} movies</p>
+                    <button onclick="viewList('${name}')">View</button>
+                </div>
+            `).join('');
+        }
+    }
+    
+    function createNew() {
+        const name = prompt("Enter watchlist name:");
+        if (name && name.trim()) {
+            let lists = JSON.parse(localStorage.getItem("cineWatchlist")) || {};
+            if (!lists[name]) {
+                lists[name] = [];
+                localStorage.setItem("cineWatchlist", JSON.stringify(lists));
+                displayWatchlists();
+            } else {
+                alert("Watchlist already exists!");
+            }
+        }
+    }
+    
+    function viewList(name) {
+        const watchlists = JSON.parse(localStorage.getItem("cineWatchlist")) || {};
+        const list = (watchlists[name] || []).map(id => movies.find(m => m.id === id)).filter(Boolean);
+        
+        document.getElementById('watchlistsContent').parentElement.querySelector('h2').style.display = 'none';
+        document.getElementById('watchlistsContent').parentElement.querySelector('.login-btn').style.display = 'none';
+        document.getElementById('watchlistsContent').style.display = 'none';
+        
+        const detailDiv = document.getElementById('watchlistDetail');
+        detailDiv.style.display = 'block';
+        document.getElementById('detailTitle').innerText = name;
+        
+        const detailContent = document.getElementById('detailContent');
+        if (list.length === 0) {
+            detailContent.innerHTML = '<p class="empty">Empty watchlist</p>';
+        } else {
+            detailContent.innerHTML = list.map(m => `
+                <div class="list-item">
+                    <img src="${m.poster}" alt="${m.title}" onerror="this.onerror=null;this.src='https://via.placeholder.com/80x120?text=No+Image'">
+                    <div class="item-info">
+                        <h3>${m.title}</h3>
+                        <p>${m.year} • ⭐ ${m.rating}</p>
+                    </div>
+                    <span class="price">₹${m.price}</span>
+                    <button onclick="removeFromWatchlistPage('${name}', ${m.id})">Remove</button>
+                </div>
+            `).join('');
+        }
+    }
+    
+    function backToList() {
+        document.getElementById('watchlistsContent').parentElement.querySelector('h2').style.display = 'block';
+        document.getElementById('watchlistsContent').parentElement.querySelector('.login-btn').style.display = 'block';
+        document.getElementById('watchlistsContent').style.display = 'grid';
+        document.getElementById('watchlistDetail').style.display = 'none';
+    }
+    
+    function removeFromWatchlistPage(name, id) {
+        let watchlists = JSON.parse(localStorage.getItem("cineWatchlist")) || {};
+        if (watchlists[name]) {
+            watchlists[name] = watchlists[name].filter(x => x !== id);
+            localStorage.setItem("cineWatchlist", JSON.stringify(watchlists));
+            viewList(name);
+        }
+    }
+    
+    // Call after page loads
+    if (typeof movies !== 'undefined') {
+        displayWatchlists();
+    } else {
+        setTimeout(displayWatchlists, 100);
+    }
+</script>
+</body>
+</html>

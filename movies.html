@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Movies - CineStore India</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">🎬 CineStore India</div>
+    <nav class="nav-links">
+        <a href="index.html"><button>Home</button></a>
+        <a href="movies.html"><button class="active">Movies</button></a>
+        <a href="watchlists.html"><button>Watchlists</button></a>
+        <a href="favorites.html"><button>Favorites</button></a>
+    </nav>
+
+    <div class="nav-actions">
+        <input type="text" id="searchBar" placeholder="Search movies..." />
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">🌙</button>
+        <a href="watchlists.html"><button class="badge-btn">📺<span id="watchlistCount"></span></button></a>
+        <a href="favorites.html"><button class="badge-btn">❤️<span id="favoritesCount"></span></button></a>
+        <a href="cart.html"><button class="badge-btn">🛒<span id="cartCount"></span></button></a>
+        <button id="loginBtn" class="login-btn" onclick="openLogin()">Login</button>
+        <div id="userInfo" class="user-info">
+            <div id="userAvatar" class="avatar">U</div>
+            <span id="userName"></span>
+            <button class="logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+</header>
+
+<section class="movies-section">
+    <div class="section-head">
+        <h2>Browse Movies</h2>
+        <select id="sortSelect" onchange="sortMovies()">
+            <option value="default">Sort By</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="rating">Rating</option>
+            <option value="year">Year</option>
+            <option value="name">A–Z</option>
+        </select>
+    </div>
+
+    <div class="filters">
+        <button class="filter active" onclick="filterMovies('all')">All</button>
+        <button class="filter" onclick="filterMovies('action')">Action</button>
+        <button class="filter" onclick="filterMovies('comedy')">Comedy</button>
+        <button class="filter" onclick="filterMovies('drama')">Drama</button>
+        <button class="filter" onclick="filterMovies('horror')">Horror</button>
+        <button class="filter" onclick="filterMovies('scifi')">Sci-Fi</button>
+        <button class="filter" onclick="filterMovies('thriller')">Thriller</button>
+        <button class="filter" onclick="filterMovies('romance')">Romance</button>
+        <button class="filter" onclick="filterMovies('animation')">Animation</button>
+        <button class="filter" onclick="filterMovies('fantasy')">Fantasy</button>
+    </div>
+
+    <div id="moviesGrid" class="movie-grid"></div>
+</section>
+
+<div id="loginModal" class="modal"></div>
+<div id="selectWatchlistModal" class="modal"></div>
+
+<footer class="footer">
+    <p>© 2024 CineStore India — Academic Project</p>
+</footer>
+
+<script src="app2.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cart - CineStore India</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">🎬 CineStore India</div>
+    <nav class="nav-links">
+        <a href="index.html"><button>Home</button></a>
+        <a href="movies.html"><button>Movies</button></a>
+        <a href="watchlists.html"><button>Watchlists</button></a>
+        <a href="favorites.html"><button>Favorites</button></a>
+    </nav>
+
+    <div class="nav-actions">
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">🌙</button>
+        <a href="watchlists.html"><button class="badge-btn">📺<span id="watchlistCount"></span></button></a>
+        <a href="favorites.html"><button class="badge-btn">❤️<span id="favoritesCount"></span></button></a>
+        <a href="cart.html"><button class="badge-btn active">🛒<span id="cartCount"></span></button></a>
+        <button id="loginBtn" class="login-btn" onclick="openLogin()">Login</button>
+        <div id="userInfo" class="user-info">
+            <div id="userAvatar" class="avatar">U</div>
+            <span id="userName"></span>
+            <button class="logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+</header>
+
+<section class="page-section">
+    <h2>Your Cart</h2>
+    <div id="cartContent" class="content-list"></div>
+</section>
+
+<div id="loginModal" class="modal"></div>
+
+<footer class="footer">
+    <p>© 2024 CineStore India — Academic Project</p>
+</footer>
+
+<script src="app2.js"></script>
+<script>
+    // Wait for movies to load, then display cart
+    function displayCart() {
+        const cartContent = document.getElementById('cartContent');
+        const cart = JSON.parse(localStorage.getItem("cineCart")) || [];
+        const items = cart.map(id => movies.find(m => m.id === id)).filter(Boolean);
+        
+        if (items.length === 0) {
+            cartContent.innerHTML = '<p class="empty">No items in cart</p>';
+        } else {
+            cartContent.innerHTML = items.map(m => `
+                <div class="list-item">
+                    <img src="${m.poster}" alt="${m.title}" onerror="this.onerror=null;this.src='https://via.placeholder.com/80x120?text=No+Image'">
+                    <div class="item-info">
+                        <h3>${m.title}</h3>
+                        <p>${m.year} • ⭐ ${m.rating}</p>
+                    </div>
+                    <span class="price">₹${m.price}</span>
+                    <button onclick="removeFromCart(${m.id})">Remove</button>
+                </div>
+            `).join('') + `<div class="total">Total: ₹${items.reduce((t, m) => t + m.price, 0)}</div>`;
+        }
+    }
+    
+    function removeFromCart(id) {
+        let cart = JSON.parse(localStorage.getItem("cineCart")) || [];
+        cart = cart.filter(i => i !== id);
+        localStorage.setItem("cineCart", JSON.stringify(cart));
+        location.reload();
+    }
+    
+    // Call after page loads
+    if (typeof movies !== 'undefined') {
+        displayCart();
+    } else {
+        setTimeout(displayCart, 100);
+    }
+</script>
+</body>
+</html>
